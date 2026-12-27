@@ -14,6 +14,7 @@ end
 S("slopmatch_wz_min_players", 2, "Minimum players/bots to start a match")
 S("slopmatch_wz_countdown", 15, "Lobby countdown seconds")
 S("slopmatch_wz_bot_fill", 1, "Auto-fill bots up to min players (1/0)")
+S("slopmatch_wz_bot_count", 18, "Target total players in BR (bots fill remaining slots)")
 S("slopmatch_wz_team_size", 1, "Team size (1=solos). Future: 2/3/4")
 S("slopmatch_wz_mode", "solo", "Mode id (solo). Future: duos/trios/squads/quads/ltm")
 

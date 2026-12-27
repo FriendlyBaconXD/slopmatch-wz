@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- Match flow (Phase 2)
 -- Lobby -> Infil -> Active -> Ending -> Lobby
 -- Solo v1. Built off TDM round semantics for bot/addon compat.
@@ -102,34 +102,55 @@ end
 
 function M.EnsureBots()
     if not SLOPMATCH_WZ.Cfg.GetBool("slopmatch_wz_bot_fill", true) then return end
+
+    local target = math.Clamp(SLOPMATCH_WZ.Cfg.GetInt("slopmatch_wz_bot_count", 18), 2, 64)
     local minPlayers = math.max(2, SLOPMATCH_WZ.Cfg.GetInt("slopmatch_wz_min_players", 2))
-    local have = #player.GetAll()
-    local need = minPlayers - have
+    target = math.max(target, minPlayers)
+
+    local humans = 0
+    local currentBots = 0
+    for _, p in ipairs(player.GetAll()) do
+        if IsValid(p) then
+            if p:IsBot() then currentBots = currentBots + 1 else humans = humans + 1 end
+        end
+    end
+
+    local wantBots = math.max(0, target - humans)
+    local need = wantBots - currentBots
     if need <= 0 then return end
+
+    -- Make sure bot addon allows enough bots for BR.
+    local maxC = GetConVar("tdm_bots_max")
+    if maxC and maxC:GetInt() < wantBots then
+        RunConsoleCommand("tdm_bots_max", tostring(wantBots))
+    end
+    RunConsoleCommand("tdm_bots_enabled", "1")
 
     -- Prefer the Slopmatch bots addon command if available.
     if TDMBots or file.Exists("lua/aislopmatch_bots/bot_core.lua", "GAME") then
-        local maxBots = GetConVar("tdm_bots_max") and GetConVar("tdm_bots_max"):GetInt() or 16
-        local currentBots = 0
-        for _, p in ipairs(player.GetAll()) do if IsValid(p) and p:IsBot() then currentBots = currentBots + 1 end end
-        local canAdd = math.max(0, maxBots - currentBots)
-        local toAdd = math.min(need, canAdd)
+        local maxBots = GetConVar("tdm_bots_max") and GetConVar("tdm_bots_max"):GetInt() or 0
+        if maxBots > 0 and currentBots >= maxBots then
+            dprint("Bot fill skipped: tdm_bots_max reached (" .. maxBots .. ")")
+            return
+        end
+        local canAdd = need
+        if maxBots > 0 then canAdd = math.min(need, math.max(0, maxBots - currentBots)) end
+        local toAdd = canAdd
         if toAdd > 0 then
-            -- tdmbot takes [count] and clamps 1..10 per call
             local remaining = toAdd
             while remaining > 0 do
                 local chunk = math.min(remaining, 10)
                 game.ConsoleCommand("tdmbot " .. chunk .. "\n")
                 remaining = remaining - chunk
             end
-            dprint("Requested bot fill: " .. toAdd)
+            dprint("Requested bot fill: +" .. toAdd .. " (humans=" .. humans .. " bots=" .. currentBots .. " target=" .. target .. ")")
         end
         return
     end
 
     -- Fallback: native bots (limited)
-    for i = 1, need do
-        player.CreateNextBot("WZ Bot " .. i)
+    for i = 1, math.min(need, 32) do
+        player.CreateNextBot("WZ Bot " .. (currentBots + i))
     end
 end
 
@@ -396,3 +417,4 @@ concommand.Add("slopmatch_wz_end", function(ply)
     if IsValid(ply) and not ply:IsAdmin() then return end
     if SLOPMATCH_WZ.Match then SLOPMATCH_WZ.Match.EndMatch(nil) end
 end)
+

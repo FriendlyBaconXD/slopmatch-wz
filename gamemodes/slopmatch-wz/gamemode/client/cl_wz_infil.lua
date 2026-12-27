@@ -1,23 +1,37 @@
-﻿-- Client BR helpers: suppress base TDM menu auto-open in WZ
+-- Client BR helpers: suppress base TDM/QOL menu auto-open in WZ
 SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 
--- Suppress base TDM menus that conflict with BR flow (v1)
-timer.Simple(1, function()
+local function absorbNet(name)
+    if not net or not net.Receive then return end
+    pcall(function()
+        net.Receive(name, function(len)
+            -- Drain payload to avoid unread-net warnings/desync.
+            local bytes = math.floor((tonumber(len) or 0) / 8)
+            if bytes > 0 and net.ReadData then
+                pcall(net.ReadData, bytes)
+            end
+        end)
+    end)
+end
+
+local function suppressMenus()
     if engine.ActiveGamemode() ~= "slopmatch-wz" then return end
-    net.Receive("TDM_OpenMainMenu", function() end)
-    net.Receive("TDM_OpenTeamSelect", function() end)
-    net.Receive("TDM_OpenLoadoutMenu", function() end)
-end)
+    -- Base TDM menus
+    absorbNet("TDM_OpenMainMenu")
+    absorbNet("TDM_OpenTeamSelect")
+    absorbNet("TDM_OpenLoadoutMenu")
+    absorbNet("TDM_OpenClassMenu")
+    -- QOL/ARC9 autodetect prompts (if any version sends them)
+    absorbNet("TDMARC9_Prompt")
+    absorbNet("TDMARC9_BotsPrompt")
+end
+
+timer.Simple(0, suppressMenus)
+timer.Simple(1, suppressMenus)
+timer.Simple(3, suppressMenus)
 
 hook.Add("InitPostEntity", "SlopmatchWZ_ClientInit", function()
     if engine.ActiveGamemode() ~= "slopmatch-wz" then return end
-    timer.Simple(2, function()
-        -- close any lingering TDM menus
-        for _, v in ipairs(vgui.GetWorldPanel():GetChildren()) do
-            if IsValid(v) and v:GetName() == "DFrame" then
-                local t = (v.GetTitle and v:GetTitle()) or ""
-                -- don't aggressively close everything; just leave it
-            end
-        end
-    end)
+    suppressMenus()
+    timer.Simple(2, suppressMenus)
 end)
