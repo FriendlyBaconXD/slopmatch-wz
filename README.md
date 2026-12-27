@@ -18,6 +18,7 @@ Phases 0-6 implemented (v1 ready framework).
 - [AI Slopmatch - Bots!](https://steamcommunity.com/sharedfiles/filedetails/?id=3715952791) (bot AI)
 - [AI Slopmatch - QOL Improvements](https://steamcommunity.com/sharedfiles/filedetails/?id=3855761747) (QOL; compat patch for `slopmatch-wz` recognition)
 - [MW/WZ Skydive/Parachute + Infil](https://steamcommunity.com/sharedfiles/filedetails/?id=2635378860) (air infil/skydive SWEP integration; fallback drop supported)
+- [Random Weapon Chests (Loot Boxes)](https://steamcommunity.com/sharedfiles/filedetails/?id=3527899753) (optional loot chest system; WZ can use `slopmatch_wz_loot_system rwc`)
 - ARC9 weapon base + packs (recommended; loot pulls from `TDM_CONFIG`)
 
 ## Design (v1)

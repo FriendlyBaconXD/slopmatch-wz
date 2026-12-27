@@ -21,9 +21,7 @@ local function suppressMenus()
     absorbNet("TDM_OpenTeamSelect")
     absorbNet("TDM_OpenLoadoutMenu")
     absorbNet("TDM_OpenClassMenu")
-    -- QOL/ARC9 autodetect prompts (if any version sends them)
-    absorbNet("TDMARC9_Prompt")
-    absorbNet("TDMARC9_BotsPrompt")
+    -- QOL prompts are intentionally shown in WZ (import then bots).
 end
 
 timer.Simple(0, suppressMenus)

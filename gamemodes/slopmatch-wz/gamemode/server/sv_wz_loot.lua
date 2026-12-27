@@ -1,13 +1,7 @@
--- ============================================================
--- Loot system (Phase 3)
--- Spawns ground loot from TDM_CONFIG weapon pool.
--- Applies random locked ARC9 attachments per weapon instance.
--- ============================================================
-SLOPMATCH_WZ = SLOPMATCH_WZ or {}
+﻿SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 SLOPMATCH_WZ.Loot = SLOPMATCH_WZ.Loot or {}
 
 local L = SLOPMATCH_WZ.Loot
-
 L.Spawned = L.Spawned or {}
 
 local function dprint(msg)
@@ -21,6 +15,15 @@ function L.Cleanup()
         if IsValid(ent) then ent:Remove() end
     end
     L.Spawned = {}
+
+    -- RWC cleanup (if present)
+    if istable(spawnedChests) then
+        for _, ent in ipairs(spawnedChests) do
+            if IsValid(ent) then ent:Remove() end
+        end
+        table.Empty(spawnedChests)
+    end
+    timer.Remove("RWC_SpawnTimer")
 end
 
 local function getWeaponPool()
@@ -45,7 +48,6 @@ local function collectLootPoints()
             if IsValid(ent) then pts[#pts+1] = ent:GetPos() + Vector(0,0,10) end
         end
     end
-    -- also scatter around zone center
     local zone = SLOPMATCH_WZ.GetZone and SLOPMATCH_WZ.GetZone() or nil
     if zone and zone.center and zone.radius and zone.radius > 0 then
         local center = zone.center
@@ -57,13 +59,9 @@ local function collectLootPoints()
             local dist = math.sqrt(math.random()) * r * 0.9
             local p = center + Vector(math.cos(ang)*dist, math.sin(ang)*dist, 2000)
             local tr = util.TraceLine({start=p, endpos=p - Vector(0,0,10000), mask=MASK_SOLID_BRUSHONLY})
-            if tr.Hit then
-                pts[#pts+1] = tr.HitPos + Vector(0,0,16)
-            end
+            if tr.Hit then pts[#pts+1] = tr.HitPos + Vector(0,0,16) end
         end
     end
-
-    -- navmesh sampling
     if #pts < 30 and navmesh and navmesh.IsLoaded and navmesh.IsLoaded() then
         local areas = navmesh.GetAllNavAreas() or {}
         for i = 1, math.min(#areas, 120) do
@@ -86,7 +84,6 @@ local function pickRarity()
     return "common"
 end
 
--- ARC9 random attachment build (per instance)
 function L.BuildRandomAttachments(weaponClass)
     if not SLOPMATCH_WZ.Cfg.GetBool("slopmatch_wz_loot_attachments_random", true) then return {} end
     local reg = ARC9 and (ARC9.AttachmentTable or ARC9.Attachments) or nil
@@ -173,39 +170,27 @@ function L.MakeWeaponInstance(className)
     if not IsValid(ent) then return nil end
     ent:Spawn()
     ent:Activate()
-
     local slotMap = L.BuildRandomAttachments(className)
     ent.WZ_Loot = true
     ent.WZ_Attachments = slotMap
     ent.WZ_AttachmentsLocked = SLOPMATCH_WZ.Cfg.GetBool("slopmatch_wz_loot_attachments_locked", true)
-
     if ent.ARC9 and next(slotMap) ~= nil then
         timer.Simple(0, function()
             if not IsValid(ent) then return end
             L.ApplyAttachments(ent, slotMap)
         end)
     end
-
     return ent
 end
 
-function L.SpawnForMatch()
-    L.Cleanup()
-    if not SLOPMATCH_WZ.Cfg.GetBool("slopmatch_wz_loot_enabled", true) then return end
-
+local function SpawnNative()
     local pool = getWeaponPool()
-    if #pool == 0 then
-        dprint("No weapons in TDM_CONFIG.Weapons pool")
-        return
-    end
-
+    if #pool == 0 then dprint("No weapons in TDM_CONFIG.Weapons pool") return end
     local points = collectLootPoints()
     if #points == 0 then return end
-
     local density = SLOPMATCH_WZ.Cfg.GetFloat("slopmatch_wz_loot_density", 1.0)
     local count = math.Clamp(math.floor(#points * 0.6 * density), 10, 180)
-    dprint("Spawning loot: " .. count .. " items from pool " .. #pool)
-
+    dprint("Spawning native loot: " .. count .. " items from pool " .. #pool)
     for i = 1, count do
         local pos = points[math.random(#points)]
         local def = pool[math.random(#pool)]
@@ -219,11 +204,76 @@ function L.SpawnForMatch()
     end
 end
 
--- Prevent swapping attachments on locked loot weapons (best-effort hook)
+local function ConfigureRWCForWZ()
+    if not ConVarExists("rwc_cooldown") then return false end
+    local pool = getWeaponPool()
+    if #pool == 0 then return false end
+
+    -- Restrict RWC to our TDM/ARC9 weapon classes by using blacklist of everything else.
+    local allowed = {}
+    for _, def in ipairs(pool) do allowed[def.class] = true end
+
+    local allWeapons = list and list.GetForEdit and list.GetForEdit("Weapon") or {}
+    local blacklist = {}
+    for class, data in pairs(allWeapons) do
+        if not allowed[class] then blacklist[#blacklist+1] = class end
+    end
+    RWC_WeaponBlacklist = blacklist
+    RWC_AllowedCategories = RWC_AllowedCategories or {}
+
+    local density = SLOPMATCH_WZ.Cfg.GetFloat("slopmatch_wz_loot_density", 1.0)
+    local chests = math.Clamp(math.floor(30 * density), 10, 80)
+    RunConsoleCommand("rwc_cooldown", "9999") -- we control spawning
+    RunConsoleCommand("rwc_chests_min", tostring(math.max(5, math.floor(chests * 0.6))))
+    RunConsoleCommand("rwc_chests_max", tostring(chests))
+    RunConsoleCommand("rwc_auto_remove", "0")
+    RunConsoleCommand("rwc_weapons_per_chest", "1")
+    RunConsoleCommand("rwc_weapon_multiplier", "1")
+    RunConsoleCommand("rwc_explosive_chests", "0")
+    return true
+end
+
+local function SpawnRWC()
+    if not ConfigureRWCForWZ() then
+        dprint("RWC addon not available, falling back to native loot")
+        SpawnNative()
+        return
+    end
+
+    timer.Remove("RWC_SpawnTimer")
+    -- Call global SpawnChests if present (RWC defines local; but it also creates timer which calls it)
+    -- Fallback: trigger by temporarily resetting timer; better call via concommand-like hack.
+    if type(SpawnChests) == "function" then
+        SpawnChests()
+        dprint("Spawned RWC chests via SpawnChests()")
+    else
+        -- RWC keeps SpawnChests local; force by kicking its timer once via a short cooldown then restoring.
+        RunConsoleCommand("rwc_cooldown", "1")
+        timer.Remove("RWC_SpawnTimer")
+        timer.Create("RWC_SpawnTimer", 1, 1, function()
+            RunConsoleCommand("rwc_cooldown", "9999")
+        end)
+        -- Also do native as reliable fallback so loot exists
+        SpawnNative()
+        dprint("RWC SpawnChests() not global; spawned native loot and nudged RWC timer")
+    end
+end
+
+function L.SpawnForMatch()
+    L.Cleanup()
+    if not SLOPMATCH_WZ.Cfg.GetBool("slopmatch_wz_loot_enabled", true) then return end
+
+    local system = string.lower(SLOPMATCH_WZ.Cfg.GetString("slopmatch_wz_loot_system", "rwc") or "rwc")
+    if system == "rwc" then
+        SpawnRWC()
+    else
+        SpawnNative()
+    end
+end
+
 hook.Add("PlayerCanPickupWeapon", "SlopmatchWZ_LootPickup", function(ply, wep)
     if not IsValid(ply) or not IsValid(wep) then return end
     if wep.WZ_Loot and wep.ARC9 and wep.WZ_Attachments and next(wep.WZ_Attachments) ~= nil then
-        -- ensure attachments remain applied
         timer.Simple(0.1, function()
             if IsValid(wep) and wep.WZ_AttachmentsLocked then
                 L.ApplyAttachments(wep, wep.WZ_Attachments)
@@ -232,7 +282,6 @@ hook.Add("PlayerCanPickupWeapon", "SlopmatchWZ_LootPickup", function(ply, wep)
     end
 end)
 
--- If ARC9 tries to reapply/edit attachments, we re-apply locked build.
 hook.Add("ARC9_AttachChanged", "SlopmatchWZ_LockAttachments", function(wep)
     if not IsValid(wep) or not wep.WZ_Loot or not wep.WZ_AttachmentsLocked then return end
     timer.Simple(0, function()
