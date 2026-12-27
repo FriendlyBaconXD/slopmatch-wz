@@ -108,6 +108,7 @@ hook.Add("Initialize", "SlopmatchWZ_CompatInit", function()
     timer.Simple(0, function()
         SLOPMATCH_WZ.Compat.NeutralizeBaseTDM()
         SLOPMATCH_WZ.Compat.ApplyBRSoloMode()
+        SLOPMATCH_WZ.Compat.ImportWorkshopMaps()
         SLOPMATCH_WZ.Compat.SyncRoundState()
         SLOPMATCH_WZ.Compat.Log("Compat initialized")
     end)
@@ -122,6 +123,43 @@ hook.Add("InitPostEntity", "SlopmatchWZ_CompatPostInit", function()
     end)
 end)
 
+
+function SLOPMATCH_WZ.Compat.ImportWorkshopMaps()
+    if not TDM_CONFIG then return {} end
+    TDM_CONFIG.MapPool = TDM_CONFIG.MapPool or {}
+
+    local existing = {}
+    for _, m in ipairs(TDM_CONFIG.MapPool) do
+        if type(m) == "string" then existing[m:lower()] = true end
+    end
+
+    local found = file.Find("maps/*.bsp", "GAME") or {}
+    local added = {}
+    for _, f in ipairs(found) do
+        local map = string.StripExtension(f):lower()
+        -- skip engine/test/maps that are usually not playable BR targets? keep broad, but skip obvious prefixes
+        if map ~= "" and not existing[map] then
+            local skip = map:match("^background") or map:match("^devtest") or map:match("^ep1_") or map:match("^ep2_") or map:match("^c%d") or map == "credits"
+            if not skip then
+                table.insert(TDM_CONFIG.MapPool, map)
+                existing[map] = true
+                table.insert(added, map)
+            end
+        end
+    end
+
+    table.sort(TDM_CONFIG.MapPool)
+    print("[Slopmatch WZ] Map pool size: " .. #TDM_CONFIG.MapPool .. " (added " .. #added .. " mounted maps)")
+    return added
+end
+
+concommand.Add("slopmatch_wz_import_maps", function(ply)
+    if IsValid(ply) and not ply:IsAdmin() then return end
+    local added = SLOPMATCH_WZ.Compat.ImportWorkshopMaps()
+    local msg = "[Slopmatch WZ] Imported " .. tostring(#added) .. " maps into pool."
+    print(msg)
+    if IsValid(ply) then ply:ChatPrint(msg) end
+end)
 function SLOPMATCH_WZ.Compat.ApplyBRSoloMode()
     -- Solo BR behaves as FFA for bot targeting and base logic.
     if TDM_CONFIG then
