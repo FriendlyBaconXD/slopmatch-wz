@@ -1,4 +1,4 @@
-﻿-- ============================================================
+-- ============================================================
 -- Gulag system (Phase 4)
 -- Auto-detect arena from map markers/navmesh; manual override via convars.
 -- Solo v1: first death -> gulag 1v1, winner redeploys, loser eliminated.

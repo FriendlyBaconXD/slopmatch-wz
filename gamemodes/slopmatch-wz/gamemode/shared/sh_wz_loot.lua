@@ -1,4 +1,4 @@
-﻿-- Shared loot definitions / helpers (built from TDM_CONFIG)
+-- Shared loot definitions / helpers (built from TDM_CONFIG)
 SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 SLOPMATCH_WZ.Loot = SLOPMATCH_WZ.Loot or {}
 

@@ -1,4 +1,4 @@
-﻿-- Shared config / convars for Slopmatch WZ
+-- Shared config / convars for Slopmatch WZ
 SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 SLOPMATCH_WZ.Cfg = SLOPMATCH_WZ.Cfg or {}
 

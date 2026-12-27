@@ -1,4 +1,4 @@
-﻿-- ============================================================
+-- ============================================================
 -- Match flow (Phase 2)
 -- Lobby -> Infil -> Active -> Ending -> Lobby
 -- Solo v1. Built off TDM round semantics for bot/addon compat.

@@ -1,4 +1,4 @@
-﻿SLOPMATCH_WZ = SLOPMATCH_WZ or {}
+SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 
 hook.Add("PostDrawTranslucentRenderables", "SlopmatchWZ_DrawZone", function()
     local radius = GetGlobalFloat("WZ_ZoneRadius", 0)

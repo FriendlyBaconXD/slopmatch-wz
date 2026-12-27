@@ -1,4 +1,4 @@
-﻿-- ============================================================
+-- ============================================================
 -- (AI Slopmatch) Warzone Battle Royale
 -- Shared entrypoint (runs on BOTH client and server)
 -- Built off AI Slopmatch (tdm) by deriving from it.

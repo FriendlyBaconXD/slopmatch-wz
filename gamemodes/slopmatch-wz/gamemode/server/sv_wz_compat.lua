@@ -1,4 +1,4 @@
-﻿-- Server compat: keep TDM/bots/QOL-facing globals coherent.
+-- Server compat: keep TDM/bots/QOL-facing globals coherent.
 SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 
 SLOPMATCH_WZ.Compat = SLOPMATCH_WZ.Compat or {}

@@ -1,4 +1,4 @@
-﻿# (AI Slopmatch) Warzone Battle Royale (`slopmatch-wz`)
+# (AI Slopmatch) Warzone Battle Royale (`slopmatch-wz`)
 
 A Fortnite-feel battle royale gamemode for Garry's Mod, built off **AI Slopmatch** (`tdm`) as a separate gamemode.
 

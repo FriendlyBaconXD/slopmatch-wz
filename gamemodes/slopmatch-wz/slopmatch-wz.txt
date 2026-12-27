@@ -1,4 +1,4 @@
-﻿"slopmatch-wz"
+"slopmatch-wz"
 {
 	"base"		"tdm"
 	"title"		"(AI Slopmatch) Warzone Battle Royale"

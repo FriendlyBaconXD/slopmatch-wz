@@ -1,4 +1,4 @@
-﻿-- ============================================================
+-- ============================================================
 -- Loot system (Phase 3)
 -- Spawns ground loot from TDM_CONFIG weapon pool.
 -- Applies random locked ARC9 attachments per weapon instance.

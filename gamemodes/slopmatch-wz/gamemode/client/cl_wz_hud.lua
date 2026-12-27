@@ -1,4 +1,4 @@
-﻿SLOPMATCH_WZ = SLOPMATCH_WZ or {}
+SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 
 surface.CreateFont("WZ_HUD_Large", { font = "Arial", size = 36, weight = 800, antialias = true })
 surface.CreateFont("WZ_HUD_Med", { font = "Arial", size = 24, weight = 700, antialias = true })

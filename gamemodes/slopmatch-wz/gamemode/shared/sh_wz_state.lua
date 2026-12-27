@@ -1,4 +1,4 @@
-﻿-- Shared BR state / enums
+-- Shared BR state / enums
 SLOPMATCH_WZ = SLOPMATCH_WZ or {}
 
 SLOPMATCH_WZ.STATE = {
