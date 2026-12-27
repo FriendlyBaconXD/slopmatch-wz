@@ -37,10 +37,17 @@ S("slopmatch_wz_loot_attachments_locked", 1, "Lock attachments on looted weapons
 -- Gulag
 S("slopmatch_wz_gulag", 1, "Enable gulag (solos)")
 S("slopmatch_wz_gulag_timeout", 60, "Gulag fight timeout seconds")
+S("slopmatch_wz_gulag_ax", 0, "Manual gulag spawn A X (0=auto)")
+S("slopmatch_wz_gulag_ay", 0, "Manual gulag spawn A Y")
+S("slopmatch_wz_gulag_az", 0, "Manual gulag spawn A Z")
+S("slopmatch_wz_gulag_bx", 0, "Manual gulag spawn B X (0=auto)")
+S("slopmatch_wz_gulag_by", 0, "Manual gulag spawn B Y")
+S("slopmatch_wz_gulag_bz", 0, "Manual gulag spawn B Z")
 
 -- Infil
 S("slopmatch_wz_infil_enabled", 1, "Use air infil when available")
 S("slopmatch_wz_infil_fallback", 1, "Allow fallback spawn when infil addon/path missing")
+S("slopmatch_wz_infil_cinematic", 0, "Use cinematic infil addon plane flow (experimental, 4-player oriented)")
 
 -- Debug
 S("slopmatch_wz_debug", 0, "Debug logging")
@@ -65,3 +72,5 @@ function SLOPMATCH_WZ.Cfg.GetString(name, fallback)
     local c = GetConVar(name)
     return c and c:GetString() or (fallback or "")
 end
+
+

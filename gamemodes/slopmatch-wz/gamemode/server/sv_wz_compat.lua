@@ -49,9 +49,100 @@ function SLOPMATCH_WZ.Compat.SyncRoundState()
     end
 end
 
+-- Neutralize base TDM round engine so it doesn't fight BR flow.
+function SLOPMATCH_WZ.Compat.NeutralizeBaseTDM()
+    -- Stop base timers
+    for _, t in ipairs({
+        "TDM_RoundTimer",
+        "TDM_WarmupTimer",
+        "TDM_CheckPlayers",
+        "TDM_AmbientMusic",
+        "TDM_AmbientMusicInitial",
+        "TDM_RestartTransition",
+        "TDM_GunfightThink",
+        "GAME_START_DELAY",
+    }) do
+        timer.Remove(t)
+    end
+
+    -- Mark round inactive/waiting in TDM terms (bots see this as not playable until we sync active)
+    if TDM_Round then
+        TDM_Round.active = false
+        TDM_Round.warmup = false
+        TDM_Round.waiting = true
+    end
+
+    -- Prevent base functions from restarting rounds
+    if type(TDM_StartWarmup) == "function" then
+        _G._WZ_OldTDMStartWarmup = _G._WZ_OldTDMStartWarmup or TDM_StartWarmup
+        TDM_StartWarmup = function()
+            if SLOPMATCH_WZ.Compat.IsSlopmatchWZ() then
+                SLOPMATCH_WZ.Compat.SyncRoundState()
+                return
+            end
+            return _G._WZ_OldTDMStartWarmup()
+        end
+    end
+    if type(TDM_StartRound) == "function" then
+        _G._WZ_OldTDMStartRound = _G._WZ_OldTDMStartRound or TDM_StartRound
+        TDM_StartRound = function()
+            if SLOPMATCH_WZ.Compat.IsSlopmatchWZ() then
+                SLOPMATCH_WZ.Compat.SyncRoundState()
+                return
+            end
+            return _G._WZ_OldTDMStartRound()
+        end
+    end
+    if type(TDM_CheckPlayerCount) == "function" then
+        _G._WZ_OldTDMCheckPlayerCount = _G._WZ_OldTDMCheckPlayerCount or TDM_CheckPlayerCount
+        TDM_CheckPlayerCount = function()
+            if SLOPMATCH_WZ.Compat.IsSlopmatchWZ() then return end
+            return _G._WZ_OldTDMCheckPlayerCount()
+        end
+    end
+
+    hook.Remove("PostCleanupMap", "TDM_PostCleanup")
+end
+
 hook.Add("Initialize", "SlopmatchWZ_CompatInit", function()
     timer.Simple(0, function()
+        SLOPMATCH_WZ.Compat.NeutralizeBaseTDM()
+        SLOPMATCH_WZ.Compat.ApplyBRSoloMode()
         SLOPMATCH_WZ.Compat.SyncRoundState()
         SLOPMATCH_WZ.Compat.Log("Compat initialized")
     end)
 end)
+
+hook.Add("InitPostEntity", "SlopmatchWZ_CompatPostInit", function()
+    timer.Simple(1, function()
+        SLOPMATCH_WZ.Compat.NeutralizeBaseTDM()
+    end)
+    timer.Simple(3, function()
+        SLOPMATCH_WZ.Compat.NeutralizeBaseTDM()
+    end)
+end)
+
+function SLOPMATCH_WZ.Compat.ApplyBRSoloMode()
+    -- Solo BR behaves as FFA for bot targeting and base logic.
+    if TDM_CONFIG then
+        TDM_CONFIG.GamemodeType = 1 -- FFA
+    end
+    RunConsoleCommand("tdm_bots_teammode", "auto")
+end
+
+-- Keep neutralizing if base tries again
+timer.Create("SlopmatchWZ_KeepNeutralized", 5, 0, function()
+    if not SLOPMATCH_WZ.Compat.IsSlopmatchWZ() then return end
+    timer.Remove("TDM_RoundTimer")
+    timer.Remove("TDM_WarmupTimer")
+    timer.Remove("TDM_CheckPlayers")
+    if TDM_Round then
+        -- only enforce when we own the state
+        SLOPMATCH_WZ.Compat.SyncRoundState()
+    end
+    if TDM_CONFIG and TDM_CONFIG.GamemodeType ~= 1 then
+        TDM_CONFIG.GamemodeType = 1
+    end
+end)
+
+
