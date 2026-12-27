@@ -49,6 +49,13 @@ S("slopmatch_wz_infil_enabled", 1, "Use air infil when available")
 S("slopmatch_wz_infil_fallback", 1, "Allow fallback spawn when infil addon/path missing")
 S("slopmatch_wz_infil_cinematic", 0, "Use cinematic infil addon plane flow (experimental, 4-player oriented)")
 
+-- Attachment unlock-on-duplicate pickup
+S("slopmatch_wz_att_unlock_enabled", 1, "Unlock ARC9 attachments when picking up a duplicate weapon class")
+S("slopmatch_wz_att_unlock_count", 1, "How many attachments to unlock per duplicate pickup (1-10)")
+S("slopmatch_wz_att_unlock_batch_max", 1, "Max random batch size (used when count=0 for random batch mode)")
+S("slopmatch_wz_att_unlock_cosmetics", 0, "Allow cosmetic attachments (camos/charms/stickers) to be unlocked")
+S("slopmatch_wz_att_unlock_notify", 1, "Notify player when attachments unlock")
+
 -- Debug
 S("slopmatch_wz_debug", 0, "Debug logging")
 
@@ -72,5 +79,6 @@ function SLOPMATCH_WZ.Cfg.GetString(name, fallback)
     local c = GetConVar(name)
     return c and c:GetString() or (fallback or "")
 end
+
 
 

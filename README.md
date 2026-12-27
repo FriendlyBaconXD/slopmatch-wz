@@ -3,13 +3,15 @@
 A Fortnite-feel battle royale gamemode for Garry's Mod, built off **AI Slopmatch** (`tdm`) as a separate gamemode.
 
 ## Status
-Phase 0-4 implemented (v1 framework).
+Phases 0-6 implemented (v1 ready framework).
 
 - Phase 0: inspected base `tdm`, bots addon, QOL addon, and infil addon (2635378860) APIs.
 - Phase 1: gamemode scaffold (`slopmatch-wz`) derived from `tdm`, gmpublisher structure, QOL compat patch.
 - Phase 2: BR match loop (lobby -> infil -> active -> ending), solo elimination/no-respawn, spectator routing, bot fill (`tdmbot`), TDM round-state compatibility.
 - Phase 3: auto storm/zone (map-based) with manual overrides, ground loot from `TDM_CONFIG.Weapons`, random locked ARC9 attachments per weapon instance, basic BR HUD/zone visuals.
 - Phase 4: Gulag (map-detected/auto/manual arena), queue + 1v1, winner redeploy, loser elimination.
+- Phase 5: Bot BR driving (zone-seek/loot-seek nudges via `TDMBots` goals) + exposed hooks/helpers for bot addons.
+- Phase 6: Packaging/readiness polish (addon.json/gmpublisher layout, README/convars/commands, static Lua structural check).
 
 ## Required / compatible addons
 - [AI Slopmatch - Fully Customizable Deathmatch Gamemode](https://steamcommunity.com/sharedfiles/filedetails/?id=3710268770) (base; derives from `tdm`)
@@ -23,8 +25,9 @@ Phase 0-4 implemented (v1 framework).
 - Air infil drop (uses infil addon skydiving SWEPs when available; fallback drop supported)
 - Auto storm/zone with manual server overrides
 - Loot from Slopmatch `TDM_CONFIG` weapon pool, with random locked attachments per weapon instance
+- Duplicate ARC9 pickup unlocks: walking over a same-class ARC9 ground weapon unlocks random compatible attachment(s) for that owned weapon (configurable)
 - Gulag (map-detected/manual override)
-- Bot support (BR-driven basics + TDM-bot compatibility via round/config semantics)
+- Bot support (BR-driven zone/loot nudging + TDM-bot compatibility via round/config semantics)
 
 ## Console commands (admin)
 - `slopmatch_wz_start` - force start infil/match
@@ -37,9 +40,12 @@ Phase 0-4 implemented (v1 framework).
 - `slopmatch_wz_loot_enabled`, `slopmatch_wz_loot_density`, `slopmatch_wz_loot_attachments_random/locked`
 - `slopmatch_wz_gulag`, `slopmatch_wz_gulag_timeout`, `slopmatch_wz_gulag_ax/ay/az/bx/by/bz`
 - `slopmatch_wz_infil_enabled`, `slopmatch_wz_infil_fallback`, `slopmatch_wz_infil_cinematic`
+- `slopmatch_wz_att_unlock_enabled`, `slopmatch_wz_att_unlock_count`, `slopmatch_wz_att_unlock_batch_max`, `slopmatch_wz_att_unlock_cosmetics`, `slopmatch_wz_att_unlock_notify`
 
 ## Dev
 Structured for gmpublisher / GMA packaging (addon root contains `gamemodes/`).
 
 ## License
 TBD
+
+

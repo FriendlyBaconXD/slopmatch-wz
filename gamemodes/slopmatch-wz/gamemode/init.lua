@@ -19,6 +19,8 @@ include("server/sv_wz_loot.lua")
 include("server/sv_wz_gulag.lua")
 include("server/sv_wz_spawn.lua")
 include("server/sv_wz_bots.lua")
+include("server/sv_wz_attachment_unlocks.lua")
 include("server/sv_wz_match.lua")
 
 print("[Slopmatch WZ] Server loaded (base: " .. tostring(SLOPMATCH_WZ.BaseGamemode) .. ")")
+
