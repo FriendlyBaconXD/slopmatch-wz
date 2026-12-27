@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 -- Spawn / infil / elimination / spectator routing (Phase 2)
 -- ============================================================
 SLOPMATCH_WZ = SLOPMATCH_WZ or {}
@@ -315,8 +315,18 @@ function GM:PlayerInitialSpawn(ply)
         ply:SetNWBool("TDM_HasTeamChoice", true)
         ply:SetNWBool("TDM_Spectator", false)
         ply:SetNWBool("WZ_Eliminated", false)
+
+        local pd = GetPlayerData and GetPlayerData(ply)
+        if pd then
+            pd.awaitingLoadout = false
+            pd.isSpectator = false
+            pd.hasTeam = true
+        end
+
         if M and M.GetState() == SLOPMATCH_WZ.STATE.LOBBY then
-            if not ply:Alive() then ply:Spawn() end
+            timer.Simple(1, function()
+                if IsValid(ply) and not ply:Alive() then ply:Spawn() end
+            end)
         end
     end)
 end
@@ -412,4 +422,5 @@ hook.Add("PlayerSpawn", "SlopmatchWZ_PostSpawnCleanup", function(ply)
         ply:KillSilent()
     end
 end)
+
 
