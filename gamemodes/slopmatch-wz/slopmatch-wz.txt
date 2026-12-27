@@ -1,0 +1,12 @@
+﻿"slopmatch-wz"
+{
+	"base"		"tdm"
+	"title"		"(AI Slopmatch) Warzone Battle Royale"
+	"maps"		"^"
+	"menusystem"	"1"
+	"workshopid"	"0"
+
+	"settings"
+	{
+	}
+}
